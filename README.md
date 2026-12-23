@@ -180,11 +180,3 @@ Then copy `sce_sys/`, `assets/`, and pack **fpkg** with your packaging tools.
 - Saturn core / libretro-related upstream used in the full build  
 
 ---
-
-## License
-
-Add the project license here. Respect upstream licenses for the Saturn core, libc stubs, and any third-party headers (e.g. stb, libretro API headers).
-
----
-
-**Yermuki-ps5** â Sega Saturn on PS5 as a native home screen title.

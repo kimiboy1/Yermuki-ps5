@@ -1,0 +1,16 @@
+{
+  "titleId": "PPSA12134",
+  "conceptId": "12134",
+  "contentId": "IV0000-PPSA12134_00-YERMUKI000000001",
+  "version": "01.00",
+  "applicationCategoryType": 0,
+  "applicationDrmType": "free",
+  "contentBadgeType": 2,
+  "attribute": 0,
+  "localizedParameters": {
+    "defaultLanguage": "en-US",
+    "en-US": {
+      "titleName": "Yermuki"
+    }
+  }
+}

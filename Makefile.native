@@ -1,0 +1,58 @@
+# Native title — Yermuki PPSA12134 (Sega Saturn shell, Phase B: pad+assets+sound probe)
+
+TITLE_ID      ?= PPSA12134
+PS5LINK_SDK   ?= $(HOME)/ps5link-sdk
+SHARPPROSPERO ?= $(HOME)/SharpProspero
+PS5_PAYLOAD_SDK ?= /opt/ps5-payload-sdk
+
+PROSPERO_CC := $(PS5_PAYLOAD_SDK)/bin/prospero-clang
+LINK_REAL   := $(PS5LINK_SDK)/linker/link_real
+CRT1        := $(PS5LINK_SDK)/linker/crt1_ps5.o
+
+CFLAGS := -O2 -Wall -Iinclude -DYERMUKI_PS5=1 -DYERMUKI_NATIVE=1
+SRCS   := src/main_native.c src/menu.c src/notify.c src/pad.c src/assets.c
+OBJS   := $(SRCS:%.c=out/%.o)
+
+DIST := dist/$(TITLE_ID)
+
+.PHONY: dirs objects link sign package clean help
+
+help:
+	@echo "Yermuki native Phase B ($(TITLE_ID)) — pad + assets + sound probe"
+	@echo "  make -f Makefile.native objects"
+	@echo "  make -f Makefile.native link"
+	@echo "  make -f Makefile.native sign"
+	@echo "  make -f Makefile.native package"
+	@echo "Copy assets/ and sount/ into $(DIST)/ then FTP to /data/homebrew/$(TITLE_ID)/"
+
+dirs:
+	mkdir -p out/src $(DIST)/sce_sys $(DIST)/sce_module $(DIST)/assets $(DIST)/sount
+
+out/%.o: %.c include/yermuki.h | dirs
+	$(PROSPERO_CC) $(CFLAGS) -c -o $@ $<
+
+objects: $(OBJS)
+
+link: objects
+	@test -x $(LINK_REAL) || (echo "Build ps5link: make -C $(PS5LINK_SDK) PS5_PAYLOAD_SDK=$(PS5_PAYLOAD_SDK)"; exit 1)
+	$(LINK_REAL) out/yermuki.elf $(CRT1) $(OBJS)
+	@echo "OK: out/yermuki.elf (need dynwriter: line)"
+
+sign: out/yermuki.elf
+	cd $(SHARPPROSPERO)/tools/SharpProspero.Bindings.Generator && \
+	  dotnet run -c Release -- self --sign \
+	    --in $(CURDIR)/out/yermuki.elf \
+	    --out $(CURDIR)/$(DIST)/eboot.bin
+	@echo "Signed $(DIST)/eboot.bin"
+
+package: dirs
+	cp -f sce_sys/param.json $(DIST)/sce_sys/
+	@test -f sce_sys/icon0.png && cp sce_sys/icon0.png $(DIST)/sce_sys/ || true
+	@test -f sce_sys/pic0.png && cp sce_sys/pic0.png $(DIST)/sce_sys/ || true
+	@echo "Put libc.prx → $(DIST)/sce_module/"
+	@echo "Put PNG assets → $(DIST)/assets/"
+	@echo "Put wav → $(DIST)/sount/snd0_src.wav"
+	@find $(DIST) -type f 2>/dev/null | sort
+
+clean:
+	rm -rf out dist
